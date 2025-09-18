@@ -1,0 +1,50 @@
+---
+apiVersion: v1
+items:
+- apiVersion: self-node-remediation.medik8s.io/v1alpha1
+  kind: SelfNodeRemediationConfig
+  metadata:
+    creationTimestamp: "2025-09-18T09:39:07Z"
+    generation: 1
+    name: self-node-remediation-config
+    namespace: operators
+    resourceVersion: "730788"
+    uid: 9be8b860-bffa-4817-acdd-24af754e89dd
+  spec:
+    apiCheckInterval: 15s
+    apiServerTimeout: 5s
+    hostPort: 30001
+    isSoftwareRebootEnabled: true
+    maxApiErrorThreshold: 3
+    peerApiServerTimeout: 5s
+    peerDialTimeout: 5s
+    peerRequestTimeout: 5s
+    peerUpdateInterval: 15m
+    watchdogFilePath: /dev/watchdog
+kind: List
+metadata:
+  resourceVersion: ""
+---
+---
+apiVersion: v1
+items:
+- apiVersion: self-node-remediation.medik8s.io/v1alpha1
+  kind: SelfNodeRemediationTemplate
+  metadata:
+    annotations:
+      remediation.medik8s.io/multiple-templates-support: "true"
+    creationTimestamp: "2025-09-18T09:39:17Z"
+    generation: 1
+    labels:
+      remediation.medik8s.io/default-template: "true"
+    name: self-node-remediation-automatic-strategy-template
+    namespace: operators
+    resourceVersion: "730828"
+    uid: 280bf078-525f-4324-9433-bc751a819faf
+  spec:
+    template:
+      spec:
+        remediationStrategy: Automatic
+kind: List
+metadata:
+  resourceVersion: ""

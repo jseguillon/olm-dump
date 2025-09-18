@@ -1,0 +1,962 @@
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+apiVersion: v1
+items:
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2025-09-18T09:38:33Z"
+    generation: 1
+    labels:
+      control-plane: controller-manager
+      olm.deployment-spec-hash: 3Lt0pCY6sQkuKdxsuUeFbfczefS1bw6kYBAybs
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      operators.coreos.com/self-node-remediation.operators: ""
+      self-node-remediation-operator: ""
+    name: self-node-remediation-controller-manager
+    namespace: operators
+    ownerReferences:
+    - apiVersion: operators.coreos.com/v1alpha1
+      blockOwnerDeletion: false
+      controller: false
+      kind: ClusterServiceVersion
+      name: self-node-remediation.v0.9.0
+      uid: 29555aae-5254-456a-91fd-27ed2c018808
+    resourceVersion: "730719"
+    uid: 7c618581-37b5-42d3-a599-d44633e1947a
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 1
+    selector:
+      matchLabels:
+        control-plane: controller-manager
+        self-node-remediation-operator: ""
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          alm-examples: |-
+            [
+              {
+                "apiVersion": "self-node-remediation.medik8s.io/v1alpha1",
+                "kind": "SelfNodeRemediation",
+                "metadata": {
+                  "name": "selfnoderemediation-sample"
+                },
+                "spec": {}
+              },
+              {
+                "apiVersion": "self-node-remediation.medik8s.io/v1alpha1",
+                "kind": "SelfNodeRemediationConfig",
+                "metadata": {
+                  "name": "self-node-remediation-config",
+                  "namespace": "self-node-remediation"
+                },
+                "spec": {}
+              },
+              {
+                "apiVersion": "self-node-remediation.medik8s.io/v1alpha1",
+                "kind": "SelfNodeRemediationTemplate",
+                "metadata": {
+                  "name": "selfnoderemediationtemplate-sample"
+                },
+                "spec": {
+                  "template": {
+                    "spec": {}
+                  }
+                }
+              }
+            ]
+          capabilities: Basic Install
+          categories: OpenShift Optional
+          containerImage: quay.io/medik8s/self-node-remediation-operator:v0.9.0
+          createdAt: "2024-07-25 14:55:01"
+          description: Self Node Remediation Operator for remediate itself in case
+            of a failure.
+          olm.operatorGroup: global-operators
+          olm.operatorNamespace: operators
+          olm.skipRange: '>=0.4.0 <0.9.0'
+          olm.targetNamespaces: ""
+          olmcahash: 8c88ffcf027c1b532a2a79de91c8f4b02b0b79f45ee8e6d226c5a5f497b9a011
+          operatorframework.io/properties: '{"properties":[{"type":"olm.gvk","value":{"group":"self-node-remediation.medik8s.io","kind":"SelfNodeRemediation","version":"v1alpha1"}},{"type":"olm.gvk","value":{"group":"self-node-remediation.medik8s.io","kind":"SelfNodeRemediationConfig","version":"v1alpha1"}},{"type":"olm.gvk","value":{"group":"self-node-remediation.medik8s.io","kind":"SelfNodeRemediationTemplate","version":"v1alpha1"}},{"type":"olm.package","value":{"packageName":"self-node-remediation","version":"0.9.0"}}]}'
+          operatorframework.io/suggested-namespace: openshift-workload-availability
+          operatorframework.io/suggested-namespace-template: '{"kind":"Namespace","apiVersion":"v1","metadata":{"name":"openshift-workload-availability","annotations":{"openshift.io/node-selector":""}}}'
+          operators.operatorframework.io/builder: operator-sdk-v1.33.0
+          operators.operatorframework.io/project_layout: go.kubebuilder.io/v3
+          repository: https://github.com/medik8s/self-node-remediation
+          support: Medik8s
+        creationTimestamp: null
+        labels:
+          control-plane: controller-manager
+          self-node-remediation-operator: ""
+      spec:
+        containers:
+        - args:
+          - --health-probe-bind-address=:8081
+          - --metrics-bind-address=127.0.0.1:8080
+          - --leader-elect
+          - --is-manager
+          command:
+          - /manager
+          env:
+          - name: MY_NODE_NAME
+            valueFrom:
+              fieldRef:
+                apiVersion: v1
+                fieldPath: spec.nodeName
+          - name: SELF_NODE_REMEDIATION_IMAGE
+            value: quay.io/medik8s/self-node-remediation-operator:v0.9.0
+          - name: DEPLOYMENT_NAMESPACE
+            valueFrom:
+              fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.namespace
+          - name: OPERATOR_CONDITION_NAME
+            value: self-node-remediation.v0.9.0
+          image: quay.io/medik8s/self-node-remediation-operator:v0.9.0
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8081
+              scheme: HTTP
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: manager
+          ports:
+          - containerPort: 9443
+            name: webhook-server
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: 8081
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            requests:
+              cpu: 20m
+              memory: 110Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /apiserver.local.config/certificates
+            name: apiservice-cert
+          - mountPath: /tmp/k8s-webhook-server/serving-certs
+            name: webhook-cert
+        - args:
+          - --secure-listen-address=0.0.0.0:8443
+          - --http2-disable
+          - --upstream=http://127.0.0.1:8080/
+          - --logtostderr=true
+          - --v=0
+          env:
+          - name: OPERATOR_CONDITION_NAME
+            value: self-node-remediation.v0.9.0
+          image: quay.io/brancz/kube-rbac-proxy:v0.15.0
+          imagePullPolicy: IfNotPresent
+          name: kube-rbac-proxy
+          ports:
+          - containerPort: 8443
+            name: https
+            protocol: TCP
+          resources:
+            limits:
+              cpu: 500m
+              memory: 128Mi
+            requests:
+              cpu: 5m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /apiserver.local.config/certificates
+            name: apiservice-cert
+          - mountPath: /tmp/k8s-webhook-server/serving-certs
+            name: webhook-cert
+        dnsPolicy: ClusterFirst
+        priorityClassName: system-cluster-critical
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext:
+          runAsNonRoot: false
+        serviceAccount: self-node-remediation-controller-manager
+        serviceAccountName: self-node-remediation-controller-manager
+        terminationGracePeriodSeconds: 10
+        volumes:
+        - name: apiservice-cert
+          secret:
+            defaultMode: 420
+            items:
+            - key: tls.crt
+              path: apiserver.crt
+            - key: tls.key
+              path: apiserver.key
+            secretName: self-node-remediation-controller-manager-service-cert
+        - name: webhook-cert
+          secret:
+            defaultMode: 420
+            items:
+            - key: tls.crt
+              path: tls.crt
+            - key: tls.key
+              path: tls.key
+            secretName: self-node-remediation-controller-manager-service-cert
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2025-09-18T09:39:03Z"
+      lastUpdateTime: "2025-09-18T09:39:03Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2025-09-18T09:38:33Z"
+      lastUpdateTime: "2025-09-18T09:39:03Z"
+      message: ReplicaSet "self-node-remediation-controller-manager-cfc6f758d" has
+        successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+kind: List
+metadata:
+  resourceVersion: ""
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+apiVersion: v1
+items:
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: RoleBinding
+  metadata:
+    creationTimestamp: "2025-09-18T09:38:33Z"
+    labels:
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      olm.permissions.hash: 8gB8RkYa0RYVPswZrDeN7wPaSr7Op3HRxnroPA
+      operators.coreos.com/self-node-remediation.operators: ""
+    name: self-node-remediation.v0-b0d2RQuvSgysThEEAfSohwnwyuc07o2gLcEYjh
+    namespace: operators
+    ownerReferences:
+    - apiVersion: operators.coreos.com/v1alpha1
+      blockOwnerDeletion: false
+      controller: false
+      kind: ClusterServiceVersion
+      name: self-node-remediation.v0.9.0
+      uid: 29555aae-5254-456a-91fd-27ed2c018808
+    resourceVersion: "730628"
+    uid: 04d2cbe1-b822-4c6a-9bbc-1e44d449e89e
+  roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: self-node-remediation.v0-b0d2RQuvSgysThEEAfSohwnwyuc07o2gLcEYjh
+  subjects:
+  - kind: ServiceAccount
+    name: self-node-remediation-controller-manager
+    namespace: operators
+kind: List
+metadata:
+  resourceVersion: ""
+---
+apiVersion: v1
+items:
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: Role
+  metadata:
+    creationTimestamp: "2025-09-18T09:38:32Z"
+    labels:
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      olm.permissions.hash: 2ukwI4VifEOzIL0e7EbGFeVOUar4o1opgZMT0r
+      operators.coreos.com/self-node-remediation.operators: ""
+    name: self-node-remediation.v0-b0d2RQuvSgysThEEAfSohwnwyuc07o2gLcEYjh
+    namespace: operators
+    ownerReferences:
+    - apiVersion: operators.coreos.com/v1alpha1
+      blockOwnerDeletion: false
+      controller: false
+      kind: ClusterServiceVersion
+      name: self-node-remediation.v0.9.0
+      uid: 29555aae-5254-456a-91fd-27ed2c018808
+    resourceVersion: "730616"
+    uid: 4c73af13-20b0-4a78-917f-c6796579c48b
+  rules:
+  - apiGroups:
+    - ""
+    - coordination.k8s.io
+    resources:
+    - configmaps
+    - leases
+    verbs:
+    - get
+    - list
+    - watch
+    - create
+    - update
+    - patch
+    - delete
+  - apiGroups:
+    - ""
+    resources:
+    - events
+    verbs:
+    - create
+    - patch
+kind: List
+metadata:
+  resourceVersion: ""
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+apiVersion: v1
+items:
+- apiVersion: admissionregistration.k8s.io/v1
+  kind: MutatingWebhookConfiguration
+  metadata:
+    creationTimestamp: "2025-09-18T09:38:33Z"
+    generateName: mselfnoderemediationtemplate.kb.io-
+    generation: 1
+    labels:
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      olm.webhook-description-generate-name: mselfnoderemediationtemplate.kb.io
+      olm.webhook-description-hash: 3AAyPxUMMWVDCrx5H5HPmaFS7Uez9ZkjeZWEXg
+    name: mselfnoderemediationtemplate.kb.io-b7wnh
+    resourceVersion: "730467"
+    uid: d1aae30a-114d-4e83-bb92-71e8a8970224
+  webhooks:
+  - admissionReviewVersions:
+    - v1
+    clientConfig:
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJ1akNDQVdDZ0F3SUJBZ0lJRFRrMG4zQ1Awdkl3Q2dZSUtvWkl6ajBFQXdJd1FURVdNQlFHQTFVRUNoTU4KVW1Wa0lFaGhkQ3dnU1c1akxqRW5NQ1VHQTFVRUF4TWViMnh0TFhObGJHWnphV2R1WldRdFpETTVNelE1WmpjdwpPR1prTW1ZeU1CNFhEVEkxTURreE9EQTVNemd6TTFvWERUSTNNRGt4T0RBNU16Z3pNMW93UVRFV01CUUdBMVVFCkNoTU5VbVZrSUVoaGRDd2dTVzVqTGpFbk1DVUdBMVVFQXhNZWIyeHRMWE5sYkdaemFXZHVaV1F0WkRNNU16UTUKWmpjd09HWmtNbVl5TUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFN0NrbURMTm40MDdvQjB4QwpHRFBsT2doZ1hUUWxhblBodG1TeGN4VjNmVmwvWkNnRUVJWmg4MEpydmVFYTZGbEttbzA3bWF6V2pZeVJZR3hOCjM4T2lnYU5DTUVBd0RnWURWUjBQQVFIL0JBUURBZ0lFTUE4R0ExVWRFd0VCL3dRRk1BTUJBZjh3SFFZRFZSME8KQkJZRUZKTTZoV3NYNkszYXh3dnEvb3YvWTdnMGVrZnhNQW9HQ0NxR1NNNDlCQU1DQTBnQU1FVUNJUUN3dDBsQwpOS2xaSmo3ak5kV2EwZW1UTTJNZWJPc0c1bEZqUUpqL1I4bEYvd0lnWjAxcW1jODBZV0M2cE95QVh4UC9BZzV4CmUzMkc1UmZEYUM5bFpiK29kczA9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+      service:
+        name: self-node-remediation-controller-manager-service
+        namespace: operators
+        path: /mutate-self-node-remediation-medik8s-io-v1alpha1-selfnoderemediationtemplate
+        port: 443
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    name: mselfnoderemediationtemplate.kb.io
+    namespaceSelector: {}
+    objectSelector: {}
+    reinvocationPolicy: Never
+    rules:
+    - apiGroups:
+      - self-node-remediation.medik8s.io
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - selfnoderemediationtemplates
+      scope: '*'
+    sideEffects: None
+    timeoutSeconds: 10
+kind: List
+metadata:
+  resourceVersion: ""
+---
+---
+---
+apiVersion: v1
+items:
+- apiVersion: admissionregistration.k8s.io/v1
+  kind: ValidatingWebhookConfiguration
+  metadata:
+    creationTimestamp: "2025-09-18T09:38:33Z"
+    generateName: vselfnoderemediation.kb.io-
+    generation: 1
+    labels:
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      olm.webhook-description-generate-name: vselfnoderemediation.kb.io
+      olm.webhook-description-hash: 1VAoWKmxjxCUhJJl9k0i6VpRAUdPzimzZrZiPh
+    name: vselfnoderemediation.kb.io-lc5mt
+    resourceVersion: "730480"
+    uid: 9954da4e-15ec-4809-bb07-2a7bbf93da55
+  webhooks:
+  - admissionReviewVersions:
+    - v1
+    clientConfig:
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJ1akNDQVdDZ0F3SUJBZ0lJRFRrMG4zQ1Awdkl3Q2dZSUtvWkl6ajBFQXdJd1FURVdNQlFHQTFVRUNoTU4KVW1Wa0lFaGhkQ3dnU1c1akxqRW5NQ1VHQTFVRUF4TWViMnh0TFhObGJHWnphV2R1WldRdFpETTVNelE1WmpjdwpPR1prTW1ZeU1CNFhEVEkxTURreE9EQTVNemd6TTFvWERUSTNNRGt4T0RBNU16Z3pNMW93UVRFV01CUUdBMVVFCkNoTU5VbVZrSUVoaGRDd2dTVzVqTGpFbk1DVUdBMVVFQXhNZWIyeHRMWE5sYkdaemFXZHVaV1F0WkRNNU16UTUKWmpjd09HWmtNbVl5TUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFN0NrbURMTm40MDdvQjB4QwpHRFBsT2doZ1hUUWxhblBodG1TeGN4VjNmVmwvWkNnRUVJWmg4MEpydmVFYTZGbEttbzA3bWF6V2pZeVJZR3hOCjM4T2lnYU5DTUVBd0RnWURWUjBQQVFIL0JBUURBZ0lFTUE4R0ExVWRFd0VCL3dRRk1BTUJBZjh3SFFZRFZSME8KQkJZRUZKTTZoV3NYNkszYXh3dnEvb3YvWTdnMGVrZnhNQW9HQ0NxR1NNNDlCQU1DQTBnQU1FVUNJUUN3dDBsQwpOS2xaSmo3ak5kV2EwZW1UTTJNZWJPc0c1bEZqUUpqL1I4bEYvd0lnWjAxcW1jODBZV0M2cE95QVh4UC9BZzV4CmUzMkc1UmZEYUM5bFpiK29kczA9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+      service:
+        name: self-node-remediation-controller-manager-service
+        namespace: operators
+        path: /validate-self-node-remediation-medik8s-io-v1alpha1-selfnoderemediation
+        port: 443
+    failurePolicy: Ignore
+    matchPolicy: Equivalent
+    name: vselfnoderemediation.kb.io
+    namespaceSelector: {}
+    objectSelector: {}
+    rules:
+    - apiGroups:
+      - self-node-remediation.medik8s.io
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - selfnoderemediations
+      scope: '*'
+    sideEffects: None
+    timeoutSeconds: 10
+- apiVersion: admissionregistration.k8s.io/v1
+  kind: ValidatingWebhookConfiguration
+  metadata:
+    creationTimestamp: "2025-09-18T09:38:33Z"
+    generateName: vselfnoderemediationconfig.kb.io-
+    generation: 1
+    labels:
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      olm.webhook-description-generate-name: vselfnoderemediationconfig.kb.io
+      olm.webhook-description-hash: 54qenGfdhDmxv3R0FiVKHQn0IESuh4ERayuuFY
+    name: vselfnoderemediationconfig.kb.io-wt9bm
+    resourceVersion: "730484"
+    uid: c54a0277-a261-4b22-b5f5-cf0027e980e1
+  webhooks:
+  - admissionReviewVersions:
+    - v1
+    clientConfig:
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJ1akNDQVdDZ0F3SUJBZ0lJRFRrMG4zQ1Awdkl3Q2dZSUtvWkl6ajBFQXdJd1FURVdNQlFHQTFVRUNoTU4KVW1Wa0lFaGhkQ3dnU1c1akxqRW5NQ1VHQTFVRUF4TWViMnh0TFhObGJHWnphV2R1WldRdFpETTVNelE1WmpjdwpPR1prTW1ZeU1CNFhEVEkxTURreE9EQTVNemd6TTFvWERUSTNNRGt4T0RBNU16Z3pNMW93UVRFV01CUUdBMVVFCkNoTU5VbVZrSUVoaGRDd2dTVzVqTGpFbk1DVUdBMVVFQXhNZWIyeHRMWE5sYkdaemFXZHVaV1F0WkRNNU16UTUKWmpjd09HWmtNbVl5TUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFN0NrbURMTm40MDdvQjB4QwpHRFBsT2doZ1hUUWxhblBodG1TeGN4VjNmVmwvWkNnRUVJWmg4MEpydmVFYTZGbEttbzA3bWF6V2pZeVJZR3hOCjM4T2lnYU5DTUVBd0RnWURWUjBQQVFIL0JBUURBZ0lFTUE4R0ExVWRFd0VCL3dRRk1BTUJBZjh3SFFZRFZSME8KQkJZRUZKTTZoV3NYNkszYXh3dnEvb3YvWTdnMGVrZnhNQW9HQ0NxR1NNNDlCQU1DQTBnQU1FVUNJUUN3dDBsQwpOS2xaSmo3ak5kV2EwZW1UTTJNZWJPc0c1bEZqUUpqL1I4bEYvd0lnWjAxcW1jODBZV0M2cE95QVh4UC9BZzV4CmUzMkc1UmZEYUM5bFpiK29kczA9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+      service:
+        name: self-node-remediation-controller-manager-service
+        namespace: operators
+        path: /validate-self-node-remediation-medik8s-io-v1alpha1-selfnoderemediationconfig
+        port: 443
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    name: vselfnoderemediationconfig.kb.io
+    namespaceSelector: {}
+    objectSelector: {}
+    rules:
+    - apiGroups:
+      - self-node-remediation.medik8s.io
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      - DELETE
+      resources:
+      - selfnoderemediationconfigs
+      scope: '*'
+    sideEffects: None
+    timeoutSeconds: 10
+- apiVersion: admissionregistration.k8s.io/v1
+  kind: ValidatingWebhookConfiguration
+  metadata:
+    creationTimestamp: "2025-09-18T09:38:33Z"
+    generateName: vselfnoderemediationtemplate.kb.io-
+    generation: 1
+    labels:
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      olm.webhook-description-generate-name: vselfnoderemediationtemplate.kb.io
+      olm.webhook-description-hash: 4E1wEffyV9EPoIKIfXmEiMGRWzDXgE5W1LIz03
+    name: vselfnoderemediationtemplate.kb.io-vvmx8
+    resourceVersion: "730486"
+    uid: 92e2845c-f539-4358-b117-d9142b6e3209
+  webhooks:
+  - admissionReviewVersions:
+    - v1
+    clientConfig:
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJ1akNDQVdDZ0F3SUJBZ0lJRFRrMG4zQ1Awdkl3Q2dZSUtvWkl6ajBFQXdJd1FURVdNQlFHQTFVRUNoTU4KVW1Wa0lFaGhkQ3dnU1c1akxqRW5NQ1VHQTFVRUF4TWViMnh0TFhObGJHWnphV2R1WldRdFpETTVNelE1WmpjdwpPR1prTW1ZeU1CNFhEVEkxTURreE9EQTVNemd6TTFvWERUSTNNRGt4T0RBNU16Z3pNMW93UVRFV01CUUdBMVVFCkNoTU5VbVZrSUVoaGRDd2dTVzVqTGpFbk1DVUdBMVVFQXhNZWIyeHRMWE5sYkdaemFXZHVaV1F0WkRNNU16UTUKWmpjd09HWmtNbVl5TUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFN0NrbURMTm40MDdvQjB4QwpHRFBsT2doZ1hUUWxhblBodG1TeGN4VjNmVmwvWkNnRUVJWmg4MEpydmVFYTZGbEttbzA3bWF6V2pZeVJZR3hOCjM4T2lnYU5DTUVBd0RnWURWUjBQQVFIL0JBUURBZ0lFTUE4R0ExVWRFd0VCL3dRRk1BTUJBZjh3SFFZRFZSME8KQkJZRUZKTTZoV3NYNkszYXh3dnEvb3YvWTdnMGVrZnhNQW9HQ0NxR1NNNDlCQU1DQTBnQU1FVUNJUUN3dDBsQwpOS2xaSmo3ak5kV2EwZW1UTTJNZWJPc0c1bEZqUUpqL1I4bEYvd0lnWjAxcW1jODBZV0M2cE95QVh4UC9BZzV4CmUzMkc1UmZEYUM5bFpiK29kczA9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+      service:
+        name: self-node-remediation-controller-manager-service
+        namespace: operators
+        path: /validate-self-node-remediation-medik8s-io-v1alpha1-selfnoderemediationtemplate
+        port: 443
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    name: vselfnoderemediationtemplate.kb.io
+    namespaceSelector: {}
+    objectSelector: {}
+    rules:
+    - apiGroups:
+      - self-node-remediation.medik8s.io
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - selfnoderemediationtemplates
+      scope: '*'
+    sideEffects: None
+    timeoutSeconds: 10
+kind: List
+metadata:
+  resourceVersion: ""
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+---
+apiVersion: v1
+items:
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRoleBinding
+  metadata:
+    creationTimestamp: "2025-09-18T09:38:33Z"
+    labels:
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      operators.coreos.com/self-node-remediation.operators: ""
+    name: self-node-remediation-controller-manager-service-system:auth-delegator
+    resourceVersion: "730460"
+    uid: eb4f9290-1f13-4c76-9e99-b4bf2a851be1
+  roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: system:auth-delegator
+  subjects:
+  - kind: ServiceAccount
+    name: self-node-remediation-controller-manager
+    namespace: operators
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRoleBinding
+  metadata:
+    creationTimestamp: "2025-09-18T09:38:33Z"
+    labels:
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      olm.permissions.hash: 80FeAgeRdxTCaOXos34qRQ7EskiYsSZsCsZ9mc
+      operators.coreos.com/self-node-remediation.operators: ""
+    name: self-node-remediation.v0-aI3gTARpW0woqA5Fqr0O2i9fvKdLLWa2YA0Fb1
+    resourceVersion: "730634"
+    uid: d8aa1b40-b304-4422-a610-043c439445c9
+  roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: self-node-remediation.v0-aI3gTARpW0woqA5Fqr0O2i9fvKdLLWa2YA0Fb1
+  subjects:
+  - kind: ServiceAccount
+    name: self-node-remediation-controller-manager
+    namespace: operators
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRoleBinding
+  metadata:
+    creationTimestamp: "2025-09-18T09:38:33Z"
+    labels:
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      olm.permissions.hash: 8gB8RkYa0RYVPswZrDeN7wPaSr7Op3HRxnroPA
+      operators.coreos.com/self-node-remediation.operators: ""
+    name: self-node-remediation.v0-b0d2RQuvSgysThEEAfSohwnwyuc07o2gLcEYjh
+    resourceVersion: "730441"
+    uid: 81dc9774-b10f-430a-85e7-c5f4d5d6ce48
+  roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: self-node-remediation.v0-b0d2RQuvSgysThEEAfSohwnwyuc07o2gLcEYjh
+  subjects:
+  - kind: ServiceAccount
+    name: self-node-remediation-controller-manager
+    namespace: operators
+kind: List
+metadata:
+  resourceVersion: ""
+---
+apiVersion: v1
+items:
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRole
+  metadata:
+    creationTimestamp: "2025-09-18T09:38:33Z"
+    labels:
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      olm.permissions.hash: 6dNKbquz8wdBdHTK909C86LMJ3eMrg4i5jlgqC
+      operators.coreos.com/self-node-remediation.operators: ""
+    name: self-node-remediation.v0-aI3gTARpW0woqA5Fqr0O2i9fvKdLLWa2YA0Fb1
+    resourceVersion: "730631"
+    uid: db2a5cd2-1e58-4411-88f9-b956dff365b2
+  rules:
+  - apiGroups:
+    - ""
+    resources:
+    - namespaces
+    verbs:
+    - get
+    - list
+    - watch
+  - apiGroups:
+    - apps
+    resources:
+    - daemonsets
+    verbs:
+    - create
+    - delete
+    - get
+    - list
+    - patch
+    - update
+    - watch
+  - apiGroups:
+    - apps
+    resources:
+    - daemonsets/finalizers
+    verbs:
+    - update
+  - apiGroups:
+    - ""
+    resources:
+    - nodes
+    verbs:
+    - create
+    - delete
+    - get
+    - list
+    - patch
+    - update
+    - watch
+  - apiGroups:
+    - ""
+    resources:
+    - pods
+    verbs:
+    - delete
+    - deletecollection
+    - get
+    - list
+    - update
+    - watch
+  - apiGroups:
+    - ""
+    resources:
+    - secrets
+    verbs:
+    - create
+    - delete
+    - get
+    - list
+    - patch
+    - update
+    - watch
+  - apiGroups:
+    - machine.openshift.io
+    resources:
+    - machines
+    verbs:
+    - create
+    - delete
+    - get
+    - list
+    - patch
+    - update
+    - watch
+  - apiGroups:
+    - machine.openshift.io
+    resources:
+    - machines/status
+    verbs:
+    - get
+    - patch
+    - update
+  - apiGroups:
+    - security.openshift.io
+    resourceNames:
+    - privileged
+    resources:
+    - securitycontextconstraints
+    verbs:
+    - use
+  - apiGroups:
+    - self-node-remediation.medik8s.io
+    resources:
+    - selfnoderemediationconfigs
+    verbs:
+    - create
+    - delete
+    - get
+    - list
+    - patch
+    - update
+    - watch
+  - apiGroups:
+    - self-node-remediation.medik8s.io
+    resources:
+    - selfnoderemediationconfigs/finalizers
+    verbs:
+    - update
+  - apiGroups:
+    - self-node-remediation.medik8s.io
+    resources:
+    - selfnoderemediationconfigs/status
+    verbs:
+    - get
+    - patch
+    - update
+  - apiGroups:
+    - self-node-remediation.medik8s.io
+    resources:
+    - selfnoderemediations
+    verbs:
+    - create
+    - delete
+    - get
+    - list
+    - patch
+    - update
+    - watch
+  - apiGroups:
+    - self-node-remediation.medik8s.io
+    resources:
+    - selfnoderemediations/finalizers
+    verbs:
+    - update
+  - apiGroups:
+    - self-node-remediation.medik8s.io
+    resources:
+    - selfnoderemediations/status
+    verbs:
+    - get
+    - patch
+    - update
+  - apiGroups:
+    - self-node-remediation.medik8s.io
+    resources:
+    - selfnoderemediationtemplates
+    verbs:
+    - create
+    - delete
+    - get
+    - list
+    - patch
+    - update
+    - watch
+  - apiGroups:
+    - self-node-remediation.medik8s.io
+    resources:
+    - selfnoderemediationtemplates/finalizers
+    verbs:
+    - update
+  - apiGroups:
+    - self-node-remediation.medik8s.io
+    resources:
+    - selfnoderemediationtemplates/status
+    verbs:
+    - get
+    - patch
+    - update
+  - apiGroups:
+    - storage.k8s.io
+    resources:
+    - volumeattachments
+    verbs:
+    - delete
+    - deletecollection
+    - get
+    - list
+    - update
+    - watch
+  - apiGroups:
+    - authentication.k8s.io
+    resources:
+    - tokenreviews
+    verbs:
+    - create
+  - apiGroups:
+    - authorization.k8s.io
+    resources:
+    - subjectaccessreviews
+    verbs:
+    - create
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRole
+  metadata:
+    creationTimestamp: "2025-09-18T09:38:32Z"
+    labels:
+      olm.managed: "true"
+      olm.owner: self-node-remediation.v0.9.0
+      olm.owner.kind: ClusterServiceVersion
+      olm.owner.namespace: operators
+      olm.permissions.hash: 2ukwI4VifEOzIL0e7EbGFeVOUar4o1opgZMT0r
+      operators.coreos.com/self-node-remediation.operators: ""
+    name: self-node-remediation.v0-b0d2RQuvSgysThEEAfSohwnwyuc07o2gLcEYjh
+    resourceVersion: "730427"
+    uid: 2cf9f059-024b-4f3b-b649-064de645d92e
+  rules:
+  - apiGroups:
+    - ""
+    - coordination.k8s.io
+    resources:
+    - configmaps
+    - leases
+    verbs:
+    - get
+    - list
+    - watch
+    - create
+    - update
+    - patch
+    - delete
+  - apiGroups:
+    - ""
+    resources:
+    - events
+    verbs:
+    - create
+    - patch
+  - apiGroups:
+    - ""
+    resources:
+    - namespaces
+    verbs:
+    - get
+    - list
+    - watch
+kind: List
+metadata:
+  resourceVersion: ""
+---
+---
+---
+---
+---
